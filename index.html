@@ -9,6 +9,7 @@
     
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -16,8 +17,24 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        bg: '#050505',
-                        card: '#121212',
+                        // Semantic Colors (Berubah sesuai mode)
+                        bg: 'var(--bg-main)',
+                        card: 'var(--bg-card)',
+                        
+                        // Override warna standar agar adaptif
+                        white: 'var(--text-main)',       // Putih di Dark, Hitam di Light
+                        black: 'var(--bg-inverse)',      // Hitam di Dark, Putih di Light
+                        
+                        // Neutral colors mapped to variables for borders & sub-text
+                        neutral: {
+                            400: 'var(--text-muted)',
+                            500: 'var(--text-dim)',
+                            600: 'var(--text-sub)',
+                            800: 'var(--border-color)',
+                            900: 'var(--bg-sub)',
+                        },
+
+                        // Brand Colors (Tetap sama)
                         wily: '#22d3ee',
                         oriza: '#10b981',
                     },
@@ -45,70 +62,80 @@
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
 
     <style>
+        /* =========================================
+           SISTEM PEWARNAAN (THEMING ENGINE)
+           ========================================= */
+        :root {
+            /* DARK MODE (DEFAULT) */
+            --bg-main: #050505;
+            --bg-card: #121212;
+            --bg-sub: #171717;      /* neutral-900 replacement */
+            --bg-inverse: #000000;  /* Pure black */
+            
+            --text-main: #ffffff;   /* Text White */
+            --text-muted: #a3a3a3;  /* neutral-400 */
+            --text-dim: #737373;    /* neutral-500 */
+            --text-sub: #525252;    /* neutral-600 */
+            
+            --border-color: #262626; /* neutral-800 */
+        }
+
+        /* LIGHT MODE OVERRIDES */
+        html.light-mode {
+            --bg-main: #f0f2f5;
+            --bg-card: #ffffff;
+            --bg-sub: #f1f5f9;
+            --bg-inverse: #ffffff;  /* Elements that were black become white */
+            
+            --text-main: #0f172a;   /* Text White becomes Dark Slate */
+            --text-muted: #64748b;  /* Muted text becomes darker gray */
+            --text-dim: #94a3b8;
+            --text-sub: #cbd5e1;
+            
+            --border-color: #e2e8f0; /* Borders become light gray */
+        }
+
+        /* Global Styles */
         body { 
-            background-color: #050505; 
-            color: #e5e5e5; 
+            background-color: var(--bg-main); 
+            color: var(--text-main); 
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
+
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         
-        /* Grid Pattern Background dengan efek parallax */
+        /* Grid Pattern */
         .grid-bg {
-            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-image: linear-gradient(rgba(125, 125, 125, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(125, 125, 125, 0.05) 1px, transparent 1px);
             background-size: 30px 30px;
             transition: background-position 0.1s linear;
         }
         
-        /* Noise Overlay */
+        /* Noise Overlay (Sedikit diperhalus untuk light mode) */
         .noise {
             position: fixed;
             inset: 0;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
             pointer-events: none;
             z-index: 0;
+            opacity: 0.4;
         }
         
         /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0a0a0a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #333;
-            border-radius: 5px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #444;
-        }
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
         
-        /* Animasi untuk skill bars */
-        .skill-bar {
-            transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
+        /* Animasi */
+        .skill-bar { transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .project-card { transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .project-card:hover { transform: translateY(-8px); }
         
-        /* Efek hover kartu */
-        .project-card {
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .project-card:hover {
-            transform: translateY(-8px);
-        }
-        
-        /* Light mode (opsional) */
-        .light-mode {
-            background-color: #f8fafc;
-            color: #0f172a;
-        }
-        .light-mode .grid-bg {
-            background-image: linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
-        }
-        
-        /* Typing cursor effect */
+        /* Typing cursor */
         .typing-cursor {
             display: inline-block;
             width: 3px;
@@ -127,9 +154,8 @@
 <body class="min-h-screen p-4 md:p-12 relative overflow-x-hidden grid-bg">
     <div class="noise"></div>
 
-    <!-- Theme Toggle -->
-    <button id="themeToggle" class="fixed top-6 right-6 z-50 p-3 rounded-full bg-card border border-neutral-800 hover:border-neutral-600 transition-all group" aria-label="Toggle dark/light mode">
-        <i class="ri-sun-line text-neutral-400 group-hover:text-white text-lg"></i>
+    <button id="themeToggle" class="fixed top-6 right-6 z-50 p-3 rounded-full bg-card border border-neutral-800 hover:border-neutral-600 shadow-lg transition-all group" aria-label="Toggle dark/light mode">
+        <i class="ri-sun-line text-neutral-400 group-hover:text-white text-lg transition-transform duration-300"></i>
     </button>
 
     <main class="max-w-7xl mx-auto relative z-10">
@@ -145,7 +171,7 @@
                 
                 <h1 class="text-5xl md:text-8xl font-black tracking-tighter text-white mb-2 leading-none">
                     WI<span class="text-wily cursor-pointer hover:animate-pulse transition-all" id="wily-logo">LY</span> 
-                    <span class="text-neutral-700 mx-2">&</span> 
+                    <span class="text-neutral-500 mx-2">&</span> 
                     OR<span class="text-oriza cursor-pointer hover:animate-pulse transition-all" id="oriza-logo">IZA</span>.
                 </h1>
                 
@@ -153,7 +179,6 @@
                     Digital Craftsmen. Menyatukan <span class="text-wily font-bold">Pixel Perfect UI</span> dengan <span class="text-oriza font-bold">High Performance Logic</span>.
                 </p>
                 
-                <!-- Stats Counter -->
                 <div class="flex gap-6 text-sm mt-6">
                     <div class="flex items-center gap-2">
                         <span class="font-bold text-white" id="project-count">14</span>
@@ -169,9 +194,8 @@
                     </div>
                 </div>
                 
-                <!-- Email Copy Button -->
                 <div class="mt-6">
-                    <button id="copyEmail" class="px-4 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-sm font-mono hover:bg-neutral-800 transition-all flex items-center gap-2 group/email">
+                    <button id="copyEmail" class="px-4 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-sm font-mono hover:bg-neutral-800 transition-all flex items-center gap-2 group/email text-neutral-400 hover:text-white">
                         <span>hello@wilyoriza.dev</span>
                         <i class="ri-file-copy-line group-hover/email:rotate-12 transition-transform"></i>
                         <span id="copyFeedback" class="text-xs text-green-500 opacity-0 transition-opacity absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black px-2 py-1 rounded whitespace-nowrap">Copied!</span>
@@ -189,10 +213,8 @@
             </div>
         </header>
 
-        <!-- Main Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             
-            <!-- Wily Card -->
             <div class="group project-card bg-card border border-neutral-800 p-8 rounded-3xl hover:border-wily/50 transition-all relative overflow-hidden">
                 <div class="absolute top-0 right-0 p-32 bg-wily/5 blur-[100px] rounded-full group-hover:bg-wily/10 transition-all"></div>
                 
@@ -202,15 +224,13 @@
                             <h2 class="text-4xl font-bold text-white mb-1">Wily</h2>
                             <p class="text-wily font-mono text-sm">HEAD OF FRONTEND</p>
                         </div>
-                        <i class="ri-layout-masonry-fill text-4xl text-neutral-700 group-hover:text-wily transition-colors animate-float"></i>
+                        <i class="ri-layout-masonry-fill text-4xl text-neutral-500 group-hover:text-wily transition-colors animate-float"></i>
                     </div>
 
                     <p class="text-neutral-400 mb-6 min-h-[50px]" id="wily-quote">
-                        <!-- Quote akan diisi oleh JavaScript -->
-                    </p>
+                        </p>
 
                     <div class="space-y-4">
-                        <!-- Vue/Nuxt dengan tooltip -->
                         <div class="relative group/skill">
                             <div class="flex items-center gap-3">
                                 <i class="ri-vuejs-fill text-xl text-neutral-500 w-6"></i>
@@ -219,12 +239,8 @@
                                 </div>
                                 <span class="text-xs font-mono text-neutral-400 w-16 text-right">Vue/Nuxt</span>
                             </div>
-                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black border border-neutral-700 px-2 py-1 rounded text-xs opacity-0 group-hover/skill:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20">
-                                90% • Expert Level
-                            </div>
                         </div>
                         
-                        <!-- HTML/CSS dengan tooltip -->
                         <div class="relative group/skill">
                             <div class="flex items-center gap-3">
                                 <i class="ri-html5-fill text-xl text-neutral-500 w-6"></i>
@@ -233,12 +249,8 @@
                                 </div>
                                 <span class="text-xs font-mono text-neutral-400 w-16 text-right">HTML/CSS</span>
                             </div>
-                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black border border-neutral-700 px-2 py-1 rounded text-xs opacity-0 group-hover/skill:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20">
-                                95% • Master Level
-                            </div>
                         </div>
                         
-                        <!-- React (bonus) -->
                         <div class="relative group/skill">
                             <div class="flex items-center gap-3">
                                 <i class="ri-reactjs-fill text-xl text-neutral-500 w-6"></i>
@@ -247,15 +259,11 @@
                                 </div>
                                 <span class="text-xs font-mono text-neutral-400 w-16 text-right">React</span>
                             </div>
-                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black border border-neutral-700 px-2 py-1 rounded text-xs opacity-0 group-hover/skill:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20">
-                                80% • Advanced
-                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Oriza Card -->
             <div class="group project-card bg-card border border-neutral-800 p-8 rounded-3xl hover:border-oriza/50 transition-all relative overflow-hidden">
                 <div class="absolute top-0 right-0 p-32 bg-oriza/5 blur-[100px] rounded-full group-hover:bg-oriza/10 transition-all"></div>
                 
@@ -265,15 +273,13 @@
                             <h2 class="text-4xl font-bold text-white mb-1">Oriza</h2>
                             <p class="text-oriza font-mono text-sm">HEAD OF BACKEND</p>
                         </div>
-                        <i class="ri-terminal-box-fill text-4xl text-neutral-700 group-hover:text-oriza transition-colors animate-float" style="animation-delay: 0.5s"></i>
+                        <i class="ri-terminal-box-fill text-4xl text-neutral-500 group-hover:text-oriza transition-colors animate-float" style="animation-delay: 0.5s"></i>
                     </div>
 
                     <p class="text-neutral-400 mb-6 min-h-[50px]" id="oriza-quote">
-                        <!-- Quote akan diisi oleh JavaScript -->
-                    </p>
+                        </p>
 
                     <div class="space-y-4">
-                        <!-- Go/Node dengan tooltip -->
                         <div class="relative group/skill">
                             <div class="flex items-center gap-3">
                                 <i class="ri-server-fill text-xl text-neutral-500 w-6"></i>
@@ -282,12 +288,8 @@
                                 </div>
                                 <span class="text-xs font-mono text-neutral-400 w-16 text-right">Go/Node</span>
                             </div>
-                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black border border-neutral-700 px-2 py-1 rounded text-xs opacity-0 group-hover/skill:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20">
-                                85% • Production Ready
-                            </div>
                         </div>
                         
-                        <!-- Laravel dengan tooltip -->
                         <div class="relative group/skill">
                             <div class="flex items-center gap-3">
                                 <i class="ri-database-2-fill text-xl text-neutral-500 w-6"></i>
@@ -296,12 +298,8 @@
                                 </div>
                                 <span class="text-xs font-mono text-neutral-400 w-16 text-right">Laravel</span>
                             </div>
-                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black border border-neutral-700 px-2 py-1 rounded text-xs opacity-0 group-hover/skill:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20">
-                                90% • Enterprise Grade
-                            </div>
                         </div>
                         
-                        <!-- Python (bonus) -->
                         <div class="relative group/skill">
                             <div class="flex items-center gap-3">
                                 <i class="ri-braces-fill text-xl text-neutral-500 w-6"></i>
@@ -310,16 +308,12 @@
                                 </div>
                                 <span class="text-xs font-mono text-neutral-400 w-16 text-right">Python</span>
                             </div>
-                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black border border-neutral-700 px-2 py-1 rounded text-xs opacity-0 group-hover/skill:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-20">
-                                75% • Advanced
-                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Joint Operations Section -->
         <h3 class="text-2xl font-bold text-white mb-6 mt-12 flex items-center gap-2">
             <span class="w-2 h-8 bg-gradient-to-b from-wily to-oriza rounded-sm"></span>
             Joint Operations
@@ -328,19 +322,16 @@
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 auto-rows-[150px] md:auto-rows-[200px] mb-8">
 
-            <!-- Project 1: SyncFlow -->
             <div class="group project-card col-span-1 md:col-span-2 row-span-2 bg-neutral-900 border border-neutral-800 rounded-3xl overflow-hidden relative">
-                <!-- Gradient Background sebagai placeholder -->
-                <div class="absolute inset-0 bg-gradient-to-br from-neutral-900 via-black to-neutral-900 opacity-80 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div class="absolute inset-0 bg-gradient-to-br from-neutral-900 via-bg to-neutral-900 opacity-80 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
-                <!-- Pattern overlay -->
-                <div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%239C92AC" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+                <div class="absolute inset-0 opacity-20" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%239C92AC\' fill-opacity=\'0.4\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
                 
-                <div class="absolute bottom-0 left-0 p-8 bg-gradient-to-t from-black via-black/80 to-transparent w-full z-10">
+                <div class="absolute bottom-0 left-0 p-8 bg-gradient-to-t from-bg via-bg/80 to-transparent w-full z-10">
                     <div class="flex gap-2 mb-3">
                         <span class="px-2 py-1 bg-wily/10 text-wily border border-wily/20 text-[10px] font-bold rounded font-mono">Vue.js DND</span>
                         <span class="px-2 py-1 bg-oriza/10 text-oriza border border-oriza/20 text-[10px] font-bold rounded font-mono">Go WebSocket</span>
-                        <span class="px-2 py-1 bg-neutral-700/20 text-neutral-400 border border-neutral-700 text-[10px] font-bold rounded font-mono">PostgreSQL</span>
+                        <span class="px-2 py-1 bg-neutral-800 text-neutral-400 border border-neutral-800 text-[10px] font-bold rounded font-mono">PostgreSQL</span>
                     </div>
                     <h4 class="text-3xl font-bold text-white mb-2">SyncFlow (Kanban App)</h4>
                     <p class="text-neutral-400 text-sm max-w-sm leading-relaxed">
@@ -358,12 +349,10 @@
                     </div>
                 </div>
                 
-                <!-- Hover effect overlay -->
                 <div class="absolute inset-0 bg-gradient-to-r from-wily/5 to-oriza/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             </div>
 
-            <!-- System Stats Card -->
-            <div class="project-card col-span-1 row-span-2 bg-card border border-neutral-800 rounded-3xl p-6 flex flex-col relative overflow-hidden group hover:border-neutral-600 transition-colors">
+            <div class="project-card col-span-1 row-span-2 bg-card border border-neutral-800 rounded-3xl p-6 flex flex-col relative overflow-hidden group hover:border-neutral-500 transition-colors">
                 
                 <div class="flex justify-between items-center mb-6 z-10">
                     <div class="flex items-center gap-2">
@@ -376,7 +365,6 @@
                     </div>
                 </div>
                 
-                <!-- Loading Skeleton (hidden saat data loaded) -->
                 <div id="statsSkeleton" class="space-y-6 flex-1 z-10">
                     <div class="animate-pulse">
                         <div class="h-3 bg-neutral-800 rounded w-3/4 mb-2"></div>
@@ -388,7 +376,6 @@
                     </div>
                 </div>
                 
-                <!-- Actual Stats (hidden by default) -->
                 <div class="space-y-6 flex-1 z-10 hidden" id="actualStats">
                     <div>
                         <div class="flex justify-between text-[10px] text-neutral-400 mb-1 font-mono">
@@ -416,9 +403,9 @@
                             <span class="text-xs text-white font-mono" id="latency-text">24ms</span>
                         </div>
                         <div class="flex gap-1 items-end h-8 mt-3 justify-end opacity-50">
-                            <div class="w-1 h-3 bg-neutral-700 rounded-sm latency-bar" style="height: 60%"></div>
-                            <div class="w-1 h-5 bg-neutral-700 rounded-sm latency-bar" style="height: 80%"></div>
-                            <div class="w-1 h-2 bg-neutral-700 rounded-sm latency-bar" style="height: 40%"></div>
+                            <div class="w-1 h-3 bg-neutral-500 rounded-sm latency-bar" style="height: 60%"></div>
+                            <div class="w-1 h-5 bg-neutral-500 rounded-sm latency-bar" style="height: 80%"></div>
+                            <div class="w-1 h-2 bg-neutral-500 rounded-sm latency-bar" style="height: 40%"></div>
                             <div class="w-1 h-4 bg-oriza rounded-sm animate-pulse latency-bar" style="height: 70%"></div>
                         </div>
                     </div>
@@ -440,16 +427,14 @@
                     <p>> Last_Update: <span id="last-update">Just now</span></p>
                 </div>
                 
-                <!-- Animated background dots -->
-                <div class="absolute inset-0 opacity-5">
+                <div class="absolute inset-0 opacity-5 pointer-events-none">
                     <div class="absolute top-4 left-4 w-1 h-1 bg-white rounded-full"></div>
                     <div class="absolute top-10 right-6 w-1 h-1 bg-white rounded-full"></div>
                     <div class="absolute bottom-8 left-10 w-1 h-1 bg-white rounded-full"></div>
                 </div>
             </div>
 
-            <!-- Quote Card -->
-            <div class="project-card col-span-1 row-span-1 bg-white rounded-3xl p-6 flex items-center justify-center text-center relative overflow-hidden group cursor-pointer" id="quote-card">
+            <div class="project-card col-span-1 row-span-1 bg-white border border-neutral-800 rounded-3xl p-6 flex items-center justify-center text-center relative overflow-hidden group cursor-pointer" id="quote-card">
                 <div class="absolute inset-0 bg-gradient-to-br from-wily to-oriza opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 <div class="absolute inset-0 bg-gradient-to-br from-oriza to-wily opacity-0 group-hover:opacity-100 transition-opacity duration-500" style="animation-delay: 0.2s"></div>
                 <p class="text-black font-extrabold text-xl relative z-10 group-hover:text-white transition-colors duration-300">
@@ -458,16 +443,14 @@
                 </p>
             </div>
 
-            <!-- GitHub Card -->
             <a href="https://github.com" target="_blank" 
                aria-label="Visit our GitHub repositories"
-               class="project-card col-span-1 row-span-1 bg-neutral-900 border border-neutral-800 rounded-3xl flex flex-col items-center justify-center hover:bg-neutral-800 transition-all cursor-pointer hover:border-neutral-600 group relative overflow-hidden">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+               class="project-card col-span-1 row-span-1 bg-neutral-900 border border-neutral-800 rounded-3xl flex flex-col items-center justify-center hover:bg-neutral-800 transition-all cursor-pointer hover:border-neutral-500 group relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-t from-bg/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <i class="ri-github-fill text-5xl text-white mb-2 group-hover:scale-110 transition-transform duration-300 relative z-10"></i>
                 <span class="text-neutral-400 text-xs group-hover:text-white relative z-10">Check our Repos</span>
                 <span class="text-[8px] text-neutral-600 mt-2 font-mono relative z-10">github.com/wily-oriza</span>
                 
-                <!-- Floating GitHub octo -->
                 <div class="absolute top-4 right-4 text-2xl opacity-10 group-hover:opacity-20 transition-opacity">
                     <i class="ri-git-branch-line"></i>
                 </div>
@@ -475,7 +458,6 @@
 
         </div>
 
-        <!-- Additional Projects Grid -->
         <h3 class="text-2xl font-bold text-white mb-6 mt-12 flex items-center gap-2">
             <span class="w-2 h-8 bg-gradient-to-b from-wily to-transparent rounded-sm"></span>
             Side Projects
@@ -503,7 +485,7 @@
                 <p class="text-neutral-400 text-sm">JWT + OAuth2 service dengan rate limiting.</p>
             </div>
             
-            <div class="project-card bg-card border border-neutral-800 rounded-2xl p-5 hover:border-neutral-600 transition-all">
+            <div class="project-card bg-card border border-neutral-800 rounded-2xl p-5 hover:border-neutral-500 transition-all">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-wily/10 to-oriza/10 flex items-center justify-center">
                         <i class="ri-rocket-line text-white"></i>
@@ -514,7 +496,6 @@
             </div>
         </div>
 
-        <!-- Contact CTA -->
         <div class="bg-gradient-to-r from-card to-neutral-900 border border-neutral-800 rounded-3xl p-8 text-center mb-12 relative overflow-hidden">
             <div class="absolute top-0 left-0 w-32 h-32 bg-wily/5 rounded-full blur-3xl"></div>
             <div class="absolute bottom-0 right-0 w-32 h-32 bg-oriza/5 rounded-full blur-3xl"></div>
@@ -528,14 +509,14 @@
                     <i class="ri-send-plane-line"></i>
                     Start Conversation
                 </button>
-                <button class="px-6 py-3 bg-transparent border border-neutral-700 text-white font-bold rounded-lg hover:bg-neutral-800 transition-all flex items-center justify-center gap-2">
+                <button class="px-6 py-3 bg-transparent border border-neutral-800 text-white font-bold rounded-lg hover:bg-neutral-800 transition-all flex items-center justify-center gap-2">
                     <i class="ri-calendar-line"></i>
                     Schedule Call
                 </button>
             </div>
         </div>
 
-        <footer class="mt-20 border-t border-neutral-900 pt-8 text-center text-neutral-600 text-sm font-mono pb-8 relative">
+        <footer class="mt-20 border-t border-neutral-800 pt-8 text-center text-neutral-600 text-sm font-mono pb-8 relative">
             <div class="flex flex-col md:flex-row justify-between items-center">
                 <p>&copy; 2025 Wily & Oriza Labs. Built for fun & glory.</p>
                 <div class="flex gap-4 mt-4 md:mt-0">
@@ -564,10 +545,53 @@
             
             // Show stats after loading
             setTimeout(() => {
-                document.getElementById('statsSkeleton').classList.add('hidden');
-                document.getElementById('actualStats').classList.remove('hidden');
+                const skeleton = document.getElementById('statsSkeleton');
+                const stats = document.getElementById('actualStats');
+                if(skeleton && stats) {
+                    skeleton.classList.add('hidden');
+                    stats.classList.remove('hidden');
+                }
             }, 800);
         });
+
+        // ==================== THEME TOGGLE (IMPROVED) ====================
+        function initThemeToggle() {
+            const themeToggle = document.getElementById('themeToggle');
+            const icon = themeToggle.querySelector('i');
+            const html = document.documentElement;
+            
+            // 1. Cek LocalStorage saat load untuk persistance
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                html.classList.add('light-mode');
+                icon.classList.remove('ri-sun-line');
+                icon.classList.add('ri-moon-line');
+                themeToggle.classList.add('bg-gray-200', 'border-gray-300');
+            }
+            
+            themeToggle.addEventListener('click', () => {
+                html.classList.toggle('light-mode');
+                
+                // 2. Logic Icon & Simpan Preferensi
+                if (html.classList.contains('light-mode')) {
+                    // Switch ke Light Mode
+                    icon.classList.replace('ri-sun-line', 'ri-moon-line');
+                    localStorage.setItem('theme', 'light');
+                    
+                    // Style tombol saat light mode
+                    themeToggle.classList.add('bg-gray-200', 'border-gray-300');
+                    themeToggle.classList.remove('bg-card', 'border-neutral-800');
+                } else {
+                    // Switch ke Dark Mode
+                    icon.classList.replace('ri-moon-line', 'ri-sun-line');
+                    localStorage.setItem('theme', 'dark');
+                    
+                    // Reset style tombol
+                    themeToggle.classList.remove('bg-gray-200', 'border-gray-300');
+                    themeToggle.classList.add('bg-card', 'border-neutral-800');
+                }
+            });
+        }
 
         // ==================== TYPING QUOTES ====================
         function initTypingQuotes() {
@@ -584,10 +608,11 @@
             ];
             
             // Random quote on load
-            document.getElementById('wily-quote').textContent = 
-                wilyQuotes[Math.floor(Math.random() * wilyQuotes.length)];
-            document.getElementById('oriza-quote').textContent = 
-                orizaQuotes[Math.floor(Math.random() * orizaQuotes.length)];
+            const wQuote = document.getElementById('wily-quote');
+            const oQuote = document.getElementById('oriza-quote');
+            
+            if(wQuote) wQuote.textContent = wilyQuotes[Math.floor(Math.random() * wilyQuotes.length)];
+            if(oQuote) oQuote.textContent = orizaQuotes[Math.floor(Math.random() * orizaQuotes.length)];
         }
 
         // ==================== SKILL BARS ANIMATION ====================
@@ -609,22 +634,29 @@
             function simulateServerStats() {
                 // CPU: 10-40%
                 const cpuVal = Math.floor(Math.random() * 30) + 10;
-                document.getElementById('cpu-bar').style.width = `${cpuVal}%`;
-                document.getElementById('cpu-text').textContent = `${cpuVal}%`;
+                const cpuBar = document.getElementById('cpu-bar');
+                const cpuText = document.getElementById('cpu-text');
+                if(cpuBar) cpuBar.style.width = `${cpuVal}%`;
+                if(cpuText) cpuText.textContent = `${cpuVal}%`;
                 
                 // RAM: 30-60%
                 const ramVal = Math.floor(Math.random() * 30) + 30;
-                document.getElementById('ram-bar').style.width = `${ramVal}%`;
-                document.getElementById('ram-text').textContent = `${ramVal}%`;
+                const ramBar = document.getElementById('ram-bar');
+                const ramText = document.getElementById('ram-text');
+                if(ramBar) ramBar.style.width = `${ramVal}%`;
+                if(ramText) ramText.textContent = `${ramVal}%`;
                 
                 // Latency: 15-45ms
                 const latVal = Math.floor(Math.random() * 30) + 15;
-                document.getElementById('latency-text').textContent = `${latVal}ms`;
+                const latText = document.getElementById('latency-text');
+                if(latText) latText.textContent = `${latVal}ms`;
                 
                 // Requests: 0.8-1.5M
                 const reqVal = (Math.random() * 0.7 + 0.8).toFixed(1);
-                document.getElementById('request-text').textContent = `${reqVal}M`;
-                document.getElementById('request-bar').style.width = `${(reqVal / 2) * 100}%`;
+                const reqText = document.getElementById('request-text');
+                const reqBar = document.getElementById('request-bar');
+                if(reqText) reqText.textContent = `${reqVal}M`;
+                if(reqBar) reqBar.style.width = `${(reqVal / 2) * 100}%`;
                 
                 // Animate latency bars
                 document.querySelectorAll('.latency-bar').forEach(bar => {
@@ -633,13 +665,14 @@
                 });
                 
                 // Update uptime (add 1 minute each update)
-                const uptimeElement = document.getElementById('uptime');
                 const lastUpdateElement = document.getElementById('last-update');
                 
-                lastUpdateElement.textContent = 'Just now';
-                setTimeout(() => {
-                    lastUpdateElement.textContent = '1 min ago';
-                }, 30000);
+                if(lastUpdateElement) {
+                    lastUpdateElement.textContent = 'Just now';
+                    setTimeout(() => {
+                        lastUpdateElement.textContent = '1 min ago';
+                    }, 30000);
+                }
             }
             
             // Initial call
@@ -651,6 +684,8 @@
             // Update counters with animation
             function animateCounter(elementId, target, duration = 2000) {
                 const element = document.getElementById(elementId);
+                if(!element) return;
+                
                 const start = 0;
                 const increment = target / (duration / 16);
                 let current = start;
@@ -674,6 +709,7 @@
         // ==================== PARALLAX EFFECT ====================
         function initParallaxEffect() {
             const bg = document.querySelector('.grid-bg');
+            if(!bg) return;
             
             window.addEventListener('mousemove', (e) => {
                 const x = (e.clientX / window.innerWidth) * 15;
@@ -682,28 +718,12 @@
             });
         }
 
-        // ==================== THEME TOGGLE ====================
-        function initThemeToggle() {
-            const themeToggle = document.getElementById('themeToggle');
-            const icon = themeToggle.querySelector('i');
-            
-            themeToggle.addEventListener('click', () => {
-                document.documentElement.classList.toggle('light-mode');
-                
-                if (document.documentElement.classList.contains('light-mode')) {
-                    icon.classList.remove('ri-sun-line');
-                    icon.classList.add('ri-moon-line');
-                } else {
-                    icon.classList.remove('ri-moon-line');
-                    icon.classList.add('ri-sun-line');
-                }
-            });
-        }
-
         // ==================== COPY EMAIL ====================
         function initCopyEmail() {
             const copyButton = document.getElementById('copyEmail');
             const feedback = document.getElementById('copyFeedback');
+            
+            if(!copyButton || !feedback) return;
             
             copyButton.addEventListener('click', async () => {
                 try {
@@ -729,21 +749,19 @@
             const wilyLogo = document.getElementById('wily-logo');
             const orizaLogo = document.getElementById('oriza-logo');
             
-            wilyLogo.addEventListener('click', () => {
-                wilyLogo.classList.toggle('text-white');
-                document.documentElement.style.setProperty('--tw-ring-color', '#22d3ee');
-                
-                // Create particles effect
-                createParticles(wilyLogo, '#22d3ee');
-            });
+            if(wilyLogo) {
+                wilyLogo.addEventListener('click', () => {
+                    wilyLogo.classList.toggle('text-white');
+                    createParticles(wilyLogo, '#22d3ee');
+                });
+            }
             
-            orizaLogo.addEventListener('click', () => {
-                orizaLogo.classList.toggle('text-white');
-                document.documentElement.style.setProperty('--tw-ring-color', '#10b981');
-                
-                // Create particles effect
-                createParticles(orizaLogo, '#10b981');
-            });
+            if(orizaLogo) {
+                orizaLogo.addEventListener('click', () => {
+                    orizaLogo.classList.toggle('text-white');
+                    createParticles(orizaLogo, '#10b981');
+                });
+            }
             
             function createParticles(element, color) {
                 for (let i = 0; i < 8; i++) {
@@ -755,11 +773,13 @@
                         background: ${color};
                         border-radius: 50%;
                         pointer-events: none;
+                        z-index: 50;
                     `;
                     
                     const rect = element.getBoundingClientRect();
-                    const x = rect.left + rect.width / 2;
-                    const y = rect.top + rect.height / 2;
+                    // Sesuaikan dengan scroll
+                    const x = rect.left + rect.width / 2 + window.scrollX;
+                    const y = rect.top + rect.height / 2 + window.scrollY;
                     
                     particle.style.left = `${x}px`;
                     particle.style.top = `${y}px`;
@@ -797,6 +817,8 @@
             
             let currentQuote = 0;
             
+            if(!quoteCard) return;
+
             quoteCard.addEventListener('click', () => {
                 currentQuote = (currentQuote + 1) % quotes.length;
                 
@@ -817,26 +839,6 @@
                 }, 300);
             });
         }
-
-        // ==================== SCROLL ANIMATIONS ====================
-        // Add subtle animations on scroll
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animate-fade-in-up');
-                }
-            });
-        }, observerOptions);
-
-        // Observe all project cards
-        document.querySelectorAll('.project-card').forEach(card => {
-            observer.observe(card);
-        });
     </script>
 </body>
 </html>
